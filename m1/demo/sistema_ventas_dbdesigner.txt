@@ -1,0 +1,54 @@
+categoria {
+	id_categoria integer pk increments unique
+	nombre_categoria varchar(100) unique
+	descripcion varchar(255) null
+}
+
+producto {
+	id_producto integer pk increments unique
+	id_categoria integer *> categoria.id_categoria
+	nombre_producto varchar(150)
+	descripcion text null
+	precio_unitario decimal(10,2)
+	stock_disponible integer def(0)
+	activo tinyint(1) def(1)
+}
+
+cliente {
+	id_cliente integer pk increments unique
+	nombre varchar(100)
+	apellido varchar(100) null
+	email varchar(150) unique
+	telefono varchar(20) null
+	direccion varchar(255) null
+	tipo_cliente enum('persona', 'empresa') def('persona')
+	fecha_registro date def(CURRENT_DATE)
+}
+
+vendedor {
+	id_vendedor integer pk increments unique
+	nombre varchar(100)
+	apellido varchar(100)
+	email varchar(150) unique
+	telefono varchar(20) null
+	comision_porcentaje decimal(5,2) def(5.00)
+	activo tinyint(1) def(1)
+}
+
+pedido {
+	id_pedido integer pk increments unique
+	id_cliente integer *> cliente.id_cliente
+	id_vendedor integer null *> vendedor.id_vendedor
+	fecha_pedido datetime def(CURRENT_TIMESTAMP)
+	fecha_entrega date null
+	estado enum('pendiente', 'procesando', 'entregado', 'cancelado') def('pendiente')
+	observaciones text null
+}
+
+detalle_pedido {
+	id_pedido integer pk *> pedido.id_pedido
+	id_producto integer pk *> producto.id_producto
+	cantidad integer
+	precio_unitario decimal(10,2)
+	subtotal decimal(20,2) null
+}
